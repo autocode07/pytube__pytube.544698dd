@@ -106,14 +106,7 @@ def seq_stream(url, chunk_size=default_chunk_size, range_size=default_range_size
 
     # We request these segments sequentially to build the file.
     seq_num = 1
-    while seq_num <= segment_count:
-        # Create sequential request URL
-        querys['sq'] = seq_num
-        url = base_url + parse.urlencode(querys)
-
-        yield from stream(url)
-        seq_num += 1
-    return  # pylint: disable=R1711
+    return
 
 
 def stream(url, chunk_size=default_chunk_size, range_size=default_range_size):
