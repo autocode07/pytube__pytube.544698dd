@@ -284,7 +284,7 @@ def mime_type_codec(mime_type_codec: str) -> Tuple[str, List[str]]:
     return mime_type, [c.strip() for c in codecs.split(",")]
 
 
-def get_ytplayer_js(html: str) -> Any:
+def get_ytplayer_js(html: str) ->Any:
     """Get the YouTube player base JavaScript path.
 
     :param str html
@@ -293,19 +293,27 @@ def get_ytplayer_js(html: str) -> Any:
     :returns:
         Path to YouTube's base.js file.
     """
-    js_url_patterns = [
-        r"(/s/player/[\w\d]+/[\w\d_/.]+/base\.js)"
+    patterns = [
+        r'"jsUrl":"([^"]*base\.js[^"]*)"',
+        r'"PLAYER_JS_URL":"([^"]*)"',
+        r'/s/player/([^/]*)/player_ias\.vflset/[^/]*/base\.js',
+        r'(/s/player/[^"]*base\.js)',
+        r'"jsUrl":"([^"]*)"',
+        r'jsUrl":"([^"]*base\.js[^"]*)"'
     ]
-    for pattern in js_url_patterns:
-        regex = re.compile(pattern)
-        function_match = regex.search(html)
-        if function_match:
-            logger.debug("finished regex search, matched: %s", pattern)
-            yt_player_js = function_match.group(1)
-            return yt_player_js
-
+    
+    for pattern in patterns:
+        try:
+            result = regex_search(pattern, html, group=1)
+            # Clean up any escape characters
+            result = result.replace('\/', '/')
+            return result
+        except RegexMatchError:
+            continue
+    
     raise RegexMatchError(
-        caller="get_ytplayer_js", pattern="js_url_patterns"
+        caller="get_ytplayer_js", 
+        pattern="base.js patterns"
     )
 
 
