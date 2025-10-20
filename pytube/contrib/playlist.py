@@ -23,7 +23,7 @@ from pytube.helpers import uniqueify
 logger = logging.getLogger(__name__)
 
 
-class Playlist(Sequence):
+class Playlist():
     """Load a YouTube playlist with URL"""
 
     def __init__(self, url: str, proxies: Optional[Dict[str, str]] = None):
